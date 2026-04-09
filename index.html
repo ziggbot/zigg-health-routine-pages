@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Zigg Health Routine Companion</title>
+  <style>
+    :root {
+      --bg: #f6f6fb;
+      --card: #ffffff;
+      --text: #1f2340;
+      --muted: #68708f;
+      --line: #e7e9f3;
+      --pink: #ff5fa2;
+      --cyan: #41d6e8;
+      --green: #6fdc8c;
+      --yellow: #ffd76a;
+      --purple: #6e6bff;
+      --shadow: 0 18px 48px rgba(61, 73, 123, 0.12);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #fcfcff 0%, #f4f7fb 100%);
+      color: var(--text);
+    }
+
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 22px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #6e6bff 0%, #41d6e8 55%, #8df5bf 100%);
+      color: white;
+      border-radius: 32px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+      top: -80px;
+      right: -40px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      line-height: 1.04;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 720px;
+      font-size: 1.04rem;
+      line-height: 1.5;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .stat {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.24);
+      border-radius: 18px;
+      padding: 12px 16px;
+      min-width: 130px;
+      backdrop-filter: blur(8px);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      margin-top: 22px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(34, 43, 82, 0.04);
+    }
+
+    .section-title {
+      margin: 0 0 6px;
+      font-size: 1.25rem;
+    }
+
+    .section-sub {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 0.95rem;
+    }
+
+    .day-plan {
+      display: grid;
+      gap: 12px;
+    }
+
+    .habit {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      transition: 0.2s ease;
+      cursor: pointer;
+    }
+
+    .habit:hover { transform: translateY(-1px); }
+    .habit.done {
+      background: #f2fff5;
+      border-color: #caefd4;
+    }
+
+    .icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 1.3rem;
+      color: white;
+      font-weight: 700;
+    }
+
+    .habit h3 {
+      margin: 0 0 4px;
+      font-size: 1rem;
+    }
+
+    .habit p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.4;
+    }
+
+    .check {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid var(--line);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: white;
+      background: white;
+    }
+
+    .habit.done .check {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .stack {
+      display: grid;
+      gap: 20px;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .mini {
+      border-radius: 18px;
+      padding: 16px;
+      color: white;
+    }
+
+    .mini h3 {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+      opacity: 0.92;
+    }
+
+    .mini strong {
+      font-size: 1.7rem;
+    }
+
+    .reflection textarea {
+      width: 100%;
+      min-height: 110px;
+      resize: vertical;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      padding: 14px;
+      font: inherit;
+      color: var(--text);
+      background: #fbfcff;
+    }
+
+    .footer-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary {
+      background: var(--purple);
+      color: white;
+    }
+
+    .secondary {
+      background: #eef2ff;
+      color: var(--purple);
+    }
+
+    .coach-box {
+      padding: 16px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #fff4d1, #ffe5f2);
+      color: #4b3554;
+      line-height: 1.5;
+      font-size: 0.95rem;
+    }
+
+    .week {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .day {
+      border-radius: 16px;
+      padding: 10px 6px;
+      text-align: center;
+      background: #f7f8fd;
+      border: 1px solid var(--line);
+      font-size: 0.88rem;
+    }
+
+    .day span {
+      display: block;
+      margin-top: 6px;
+      font-size: 1.2rem;
+    }
+
+    .day.full { background: #edfdf1; }
+    .day.half { background: #fff9e8; }
+
+    .tagline {
+      margin-top: 14px;
+      color: rgba(255,255,255,0.92);
+      font-weight: 600;
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .mini-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 620px) {
+      .app { padding: 14px; }
+      .hero, .card { border-radius: 24px; }
+      .mini-grid { grid-template-columns: 1fr; }
+      .week { grid-template-columns: repeat(4, 1fr); }
+      .habit { grid-template-columns: auto 1fr; }
+      .check { grid-column: 2; justify-self: end; margin-top: -38px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="hero">
+      <h1>Health Routine Companion</h1>
+      <p>
+        En MVP byggd för små vanor, låg friktion och vardagsnära hälsa. Inspirerad av Weekly Revolt-metoden: gör lite, känn mycket, och håll det enkelt nog att faktiskt få gjort.
+      </p>
+      <div class="hero-stats">
+        <div class="stat"><strong id="doneToday">0/4</strong><br />dagens vanor klara</div>
+        <div class="stat"><strong id="streak">5</strong><br />dagars streak</div>
+        <div class="stat"><strong>12 min</strong><br />dagens rörelsepass</div>
+      </div>
+      <div class="tagline">En plan som funkar i riktiga livet, inte bara på pappret.</div>
+    </section>
+
+    <section class="layout">
+      <div class="card">
+        <h2 class="section-title">Dagens plan</h2>
+        <p class="section-sub">
+          Här finns bara det viktigaste. Fokus på genomförande, inte perfektion.
+        </p>
+        <div class="day-plan" id="habitList"></div>
+      </div>
+
+      <div class="stack">
+        <div class="card">
+          <h2 class="section-title">Veckobild</h2>
+          <p class="section-sub">En enkel översikt för att se rytm istället för att jaga perfekta dagar.</p>
+          <div class="week" id="weekGrid"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Må bra utan krångel</h2>
+          <div class="mini-grid">
+            <div class="mini" style="background: linear-gradient(135deg, #ff5fa2, #ff9ac3);">
+              <h3>Mat</h3>
+              <strong>3 enkla mål</strong>
+            </div>
+            <div class="mini" style="background: linear-gradient(135deg, #41d6e8, #78efff);">
+              <h3>Rörelse</h3>
+              <strong>12 min</strong>
+            </div>
+            <div class="mini" style="background: linear-gradient(135deg, #6fdc8c, #b4f3c4); color: #17472c;">
+              <h3>Sömn</h3>
+              <strong>22:30 mål</strong>
+            </div>
+            <div class="mini" style="background: linear-gradient(135deg, #ffd76a, #ffe9ac); color: #5a4712;">
+              <h3>Energi</h3>
+              <strong>1 check-in</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="card reflection">
+          <h2 class="section-title">Kvällsreflektion</h2>
+          <p class="section-sub">Kort journal, låg tröskel. Vad funkade idag?</p>
+          <textarea id="reflection" placeholder="Till exempel: Mellanmålet räddade eftermiddagen. Kort pass funkade bättre än att skjuta upp träningen."></textarea>
+          <div class="footer-actions">
+            <button class="primary" id="saveBtn">Spara reflektion</button>
+            <button class="secondary" id="resetBtn">Nollställ dag</button>
+          </div>
+        </div>
+
+        <div class="coach-box" id="coachBox">
+          Zigg coachar: Små vinster räknas. Målet idag är inte att vara perfekt, utan att göra det enkelt att lyckas igen imorgon.
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const habits = [
+      {
+        id: 'meal',
+        icon: '🥗',
+        color: 'linear-gradient(135deg, #ff5fa2, #ff8fc0)',
+        title: 'Ät ett balanserat lunch- eller middagsmål',
+        text: 'Enkel tallriksmodell, inga extrema regler. Bra mat som faktiskt blir av.'
+      },
+      {
+        id: 'movement',
+        icon: '🏃',
+        color: 'linear-gradient(135deg, #41d6e8, #72ecff)',
+        title: '12 min rörelse',
+        text: 'Kort pass hemma eller promenad. Gör lite, känn mycket.'
+      },
+      {
+        id: 'snack',
+        icon: '🍎',
+        color: 'linear-gradient(135deg, #ffd76a, #ffe8a8)',
+        title: 'Planerat mellanmål',
+        text: 'Undvik energikraschen. Gör eftermiddagen enklare att vinna.'
+      },
+      {
+        id: 'checkin',
+        icon: '🧠',
+        color: 'linear-gradient(135deg, #6e6bff, #a19cff)',
+        title: '1 minuts check-in',
+        text: 'Hur känns kroppen och energin idag? Justera istället för att ge upp.'
+      }
+    ];
+
+    const weekTemplate = [
+      ['Mån', 'full'], ['Tis', 'full'], ['Ons', 'half'], ['Tor', 'full'], ['Fre', 'half'], ['Lör', 'full'], ['Sön', 'half']
+    ];
+
+    const state = JSON.parse(localStorage.getItem('zigg-health-routine') || '{}');
+    if (!state.habits) state.habits = {};
+    if (!state.streak) state.streak = 5;
+    if (!state.reflection) state.reflection = '';
+
+    const habitList = document.getElementById('habitList');
+    const weekGrid = document.getElementById('weekGrid');
+    const doneToday = document.getElementById('doneToday');
+    const streakEl = document.getElementById('streak');
+    const reflection = document.getElementById('reflection');
+    const coachBox = document.getElementById('coachBox');
+
+    function save() {
+      localStorage.setItem('zigg-health-routine', JSON.stringify(state));
+    }
+
+    function completedCount() {
+      return habits.filter(h => state.habits[h.id]).length;
+    }
+
+    function coachMessage(count) {
+      if (count === 0) return 'Zigg coachar: Börja med minsta möjliga steg. En vana idag är bättre än en perfekt plan imorgon.';
+      if (count < 3) return 'Zigg coachar: Bra, du är igång. Fortsätt hålla det enkelt och stabilt.';
+      if (count < 4) return 'Zigg coachar: Snygg rytm idag. Nu är du nära en riktigt stark vardagsvinst.';
+      return 'Zigg coachar: Fullträff idag. Det här är exakt typen av hållbar dag vi vill bygga fler av.';
+    }
+
+    function renderHabits() {
+      habitList.innerHTML = '';
+      habits.forEach(habit => {
+        const done = !!state.habits[habit.id];
+        const row = document.createElement('div');
+        row.className = `habit ${done ? 'done' : ''}`;
+        row.innerHTML = `
+          <div class="icon" style="background:${habit.color}">${habit.icon}</div>
+          <div>
+            <h3>${habit.title}</h3>
+            <p>${habit.text}</p>
+          </div>
+          <div class="check">${done ? '✓' : ''}</div>
+        `;
+        row.addEventListener('click', () => {
+          state.habits[habit.id] = !state.habits[habit.id];
+          const count = completedCount();
+          doneToday.textContent = `${count}/4`;
+          coachBox.textContent = coachMessage(count);
+          if (count === 4) state.streak += 1;
+          streakEl.textContent = state.streak;
+          save();
+          renderHabits();
+        });
+        habitList.appendChild(row);
+      });
+      const count = completedCount();
+      doneToday.textContent = `${count}/4`;
+      streakEl.textContent = state.streak;
+      coachBox.textContent = coachMessage(count);
+    }
+
+    function renderWeek() {
+      weekGrid.innerHTML = '';
+      weekTemplate.forEach(([name, level]) => {
+        const day = document.createElement('div');
+        day.className = `day ${level}`;
+        day.innerHTML = `${name}<span>${level === 'full' ? '✅' : '🟡'}</span>`;
+        weekGrid.appendChild(day);
+      });
+    }
+
+    reflection.value = state.reflection;
+    document.getElementById('saveBtn').addEventListener('click', () => {
+      state.reflection = reflection.value;
+      save();
+      coachBox.textContent = 'Zigg coachar: Reflektionen är sparad. Det är så här du bygger lärande, inte bara disciplin.';
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      state.habits = {};
+      state.reflection = '';
+      reflection.value = '';
+      save();
+      renderHabits();
+      coachBox.textContent = 'Zigg coachar: Ny dag, ny chans. Vi börjar om utan drama.';
+    });
+
+    renderHabits();
+    renderWeek();
+  </script>
+</body>
+</html>
