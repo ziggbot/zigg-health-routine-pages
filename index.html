@@ -317,6 +317,33 @@
       <div class="tagline">En plan som funkar i riktiga livet, inte bara på pappret.</div>
     </section>
 
+    <section class="card" style="margin-top: 22px;">
+      <h2 class="section-title">Onboarding</h2>
+      <p class="section-sub">Sätt din riktning först. Konkurrenterna är ofta starka på onboarding, personliga mål och enkla dagliga planer. Här lägger vi till samma styrka, men med mindre friktion.</p>
+      <div class="mini-grid">
+        <div>
+          <label for="goalSelect" style="display:block; font-weight:700; margin-bottom:8px;">Ditt huvudmål</label>
+          <select id="goalSelect" style="width:100%; padding:14px; border-radius:16px; border:1px solid var(--line); background:#fbfcff; font:inherit;">
+            <option value="energy">Mer energi i vardagen</option>
+            <option value="weight">Gå ner i vikt hållbart</option>
+            <option value="strength">Bygga styrka och form</option>
+            <option value="routine">Skapa bättre rutiner</option>
+          </select>
+        </div>
+        <div>
+          <label for="difficultySelect" style="display:block; font-weight:700; margin-bottom:8px;">Intensitet</label>
+          <select id="difficultySelect" style="width:100%; padding:14px; border-radius:16px; border:1px solid var(--line); background:#fbfcff; font:inherit;">
+            <option value="easy">Låg tröskel</option>
+            <option value="steady">Lagom push</option>
+            <option value="focus">Nu kör vi</option>
+          </select>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <button class="primary" id="saveProfileBtn">Spara målprofil</button>
+      </div>
+    </section>
+
     <section class="layout">
       <div class="card">
         <h2 class="section-title">Dagens plan</h2>
@@ -352,6 +379,14 @@
               <h3>Energi</h3>
               <strong>1 check-in</strong>
             </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Snabb matidé</h2>
+          <p class="section-sub">En lucka hos många appar är att de blir starka på tracking men svaga på vardagliga beslut. Här får du ett enkelt förslag direkt.</p>
+          <div class="coach-box" id="mealIdeaBox" style="background: linear-gradient(135deg, #eefdf3, #e8fbff); color:#23404d;">
+            Idag: bygg en enkel tallrik med protein, färg och något mättande. Exempel: kyckling, ris och grönsaker, eller kvarg med bär och nötter om du vill hålla det snabbt.
           </div>
         </div>
 
@@ -412,6 +447,8 @@
     if (!state.habits) state.habits = {};
     if (!state.streak) state.streak = 5;
     if (!state.reflection) state.reflection = '';
+    if (!state.goal) state.goal = 'energy';
+    if (!state.intensity) state.intensity = 'easy';
 
     const habitList = document.getElementById('habitList');
     const weekGrid = document.getElementById('weekGrid');
@@ -419,6 +456,9 @@
     const streakEl = document.getElementById('streak');
     const reflection = document.getElementById('reflection');
     const coachBox = document.getElementById('coachBox');
+    const goalSelect = document.getElementById('goalSelect');
+    const difficultySelect = document.getElementById('difficultySelect');
+    const mealIdeaBox = document.getElementById('mealIdeaBox');
 
     function save() {
       localStorage.setItem('zigg-health-routine', JSON.stringify(state));
@@ -433,6 +473,21 @@
       if (count < 3) return 'Zigg coachar: Bra, du är igång. Fortsätt hålla det enkelt och stabilt.';
       if (count < 4) return 'Zigg coachar: Snygg rytm idag. Nu är du nära en riktigt stark vardagsvinst.';
       return 'Zigg coachar: Fullträff idag. Det här är exakt typen av hållbar dag vi vill bygga fler av.';
+    }
+
+    function personalizedMealIdea() {
+      const goal = state.goal;
+      if (goal === 'weight') return 'Idag: välj en enkel mättande tallrik med mycket protein och volym, till exempel lax eller kyckling med potatis och mycket grönt.';
+      if (goal === 'strength') return 'Idag: bygg måltiden runt protein + kolhydrater, till exempel köttfärs, ris och grönsaker eller yoghurt, banan och müsli efter träning.';
+      if (goal === 'routine') return 'Idag: gör det så lätt som möjligt. Bestäm redan nu vad ditt mellanmål blir så att du slipper improvisera senare.';
+      return 'Idag: bygg en enkel tallrik med protein, färg och något mättande. Exempel: kyckling, ris och grönsaker, eller kvarg med bär och nötter om du vill hålla det snabbt.';
+    }
+
+    function profileCoachText() {
+      const intensity = state.intensity;
+      if (intensity === 'focus') return 'Zigg coachar: Vi håller högre fokus nu, men fortfarande utan onödigt krångel. Klarhet före perfektion.';
+      if (intensity === 'steady') return 'Zigg coachar: Bra nivå. Tillräckligt seriöst för resultat, tillräckligt realistiskt för att hålla.';
+      return 'Zigg coachar: Låg tröskel är smart, inte slappt. Vi bygger något som går att leva med.';
     }
 
     function renderHabits() {
@@ -464,7 +519,8 @@
       const count = completedCount();
       doneToday.textContent = `${count}/4`;
       streakEl.textContent = state.streak;
-      coachBox.textContent = coachMessage(count);
+      coachBox.textContent = `${profileCoachText()} ${coachMessage(count)}`;
+      mealIdeaBox.textContent = personalizedMealIdea();
     }
 
     function renderWeek() {
@@ -477,11 +533,23 @@
       });
     }
 
+    goalSelect.value = state.goal;
+    difficultySelect.value = state.intensity;
     reflection.value = state.reflection;
+
+    document.getElementById('saveProfileBtn').addEventListener('click', () => {
+      state.goal = goalSelect.value;
+      state.intensity = difficultySelect.value;
+      save();
+      renderHabits();
+      coachBox.textContent = `${profileCoachText()} Målprofil sparad. Nu kan appen bli mer personlig utan att bli tung.`;
+    });
+
     document.getElementById('saveBtn').addEventListener('click', () => {
       state.reflection = reflection.value;
       save();
       coachBox.textContent = 'Zigg coachar: Reflektionen är sparad. Det är så här du bygger lärande, inte bara disciplin.';
+      mealIdeaBox.textContent = personalizedMealIdea();
     });
 
     document.getElementById('resetBtn').addEventListener('click', () => {
@@ -491,6 +559,7 @@
       save();
       renderHabits();
       coachBox.textContent = 'Zigg coachar: Ny dag, ny chans. Vi börjar om utan drama.';
+      mealIdeaBox.textContent = personalizedMealIdea();
     });
 
     renderHabits();
